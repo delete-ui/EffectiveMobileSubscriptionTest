@@ -1,0 +1,271 @@
+basePath: /
+definitions:
+  domain.CostResponse:
+    properties:
+      period:
+        example: 2023-01-01 to 2023-12-31
+        type: string
+      total_cost:
+        example: 12000
+        type: integer
+      user_id:
+        example: 60601fee-2bf1-4721-ae6f-7636e79a0cba
+        type: string
+    type: object
+  domain.ErrorResponse:
+    properties:
+      error:
+        example: invalid request
+        type: string
+      message:
+        example: The request contains invalid parameters
+        type: string
+    type: object
+  domain.Subscription:
+    properties:
+      end_date:
+        type: string
+      id:
+        type: string
+      price:
+        type: integer
+      service_name:
+        type: string
+      start_date:
+        type: string
+      user_id:
+        example: 60601fee-2bf1-4721-ae6f-7636e79a0cba
+        type: string
+    type: object
+  domain.SubscriptionCost:
+    properties:
+      end_date:
+        type: string
+      service_name:
+        type: string
+      start_date:
+        type: string
+      user_id:
+        example: 60601fee-2bf1-4721-ae6f-7636e79a0cba
+        type: string
+    type: object
+  domain.SubscriptionInput:
+    properties:
+      end_date:
+        type: string
+      price:
+        type: integer
+      service_name:
+        type: string
+      start_date:
+        type: string
+      user_id:
+        example: 60601fee-2bf1-4721-ae6f-7636e79a0cba
+        type: string
+    required:
+    - user_id
+    type: object
+  domain.SubscriptionUpdate:
+    properties:
+      end_date:
+        type: string
+      price:
+        type: integer
+      service_name:
+        type: string
+      start_date:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: API for managing user subscriptions with test user support
+  title: Subscription Management API
+  version: "1.0"
+paths:
+  /subscription/cost:
+    post:
+      consumes:
+      - application/json
+      description: Calculate total cost of subscriptions for a period
+      parameters:
+      - description: Cost calculation parameters
+        in: body
+        name: costData
+        required: true
+        schema:
+          $ref: '#/definitions/domain.SubscriptionCost'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.CostResponse'
+        "400":
+          description: Invalid input
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+      summary: Calculate subscription cost
+      tags:
+      - subscriptions
+  /subscription/create:
+    post:
+      consumes:
+      - application/json
+      description: Add a new service subscription for a user
+      parameters:
+      - description: Subscription data
+        in: body
+        name: subscription
+        required: true
+        schema:
+          $ref: '#/definitions/domain.SubscriptionInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Subscription'
+        "400":
+          description: Invalid input
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+      summary: Create a new subscription
+      tags:
+      - subscriptions
+  /subscription/delete:
+    delete:
+      description: Delete an existing subscription
+      parameters:
+      - description: Subscription ID
+        in: query
+        name: sub_id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No content
+        "404":
+          description: Not found
+          schema:
+            type: string
+        "500":
+          description: Internal server error
+          schema:
+            type: string
+      summary: Delete subscription
+      tags:
+      - subscriptions
+  /subscription/get:
+    get:
+      description: Get details of a specific subscription
+      parameters:
+      - description: Subscription ID
+        example: 7d4e3f2a-1b0c-4d5e-8f9a-7b6c5d4e3f2a
+        in: query
+        name: sub_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Subscription'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+      summary: Get subscription details
+      tags:
+      - subscriptions
+  /subscription/list:
+    get:
+      description: Get list of subscriptions with pagination
+      parameters:
+      - description: Limit
+        in: query
+        name: limit
+        required: true
+        type: string
+      - description: Offset
+        in: query
+        name: offset
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/domain.Subscription'
+            type: array
+        "400":
+          description: Invalid parameters
+          schema:
+            type: string
+        "500":
+          description: Internal server error
+          schema:
+            type: string
+      summary: List subscriptions
+      tags:
+      - subscriptions
+  /subscription/update:
+    patch:
+      consumes:
+      - application/json
+      description: Update existing subscription details
+      parameters:
+      - description: Subscription ID
+        example: 7d4e3f2a-1b0c-4d5e-8f9a-7b6c5d4e3f2a
+        in: query
+        name: sub_id
+        required: true
+        type: string
+      - description: Subscription update data
+        in: body
+        name: subscription
+        required: true
+        schema:
+          $ref: '#/definitions/domain.SubscriptionUpdate'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Subscription'
+        "400":
+          description: Invalid input
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+      summary: Update subscription
+      tags:
+      - subscriptions
+swagger: "2.0"

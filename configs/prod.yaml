@@ -1,0 +1,12 @@
+env: "prod"
+
+loggerLevel: 0
+
+serverPort: ":8080"
+
+postgres:
+  host: "postgres"
+  port: "5432"
+  user: "postgres"
+  password: "postgres"
+  database: "service_db"

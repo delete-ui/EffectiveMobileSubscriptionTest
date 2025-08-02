@@ -1,0 +1,12 @@
+env: "local"
+
+loggerLevel: -1
+
+serverPort: ":8080"
+
+postgres:
+  host: "localhost"
+  port: "5432"
+  user: "postgres"
+  password: "postgres"
+  database: "service_db"
